@@ -33,6 +33,8 @@ are written on the built-in web page, over Wi-Fi.
 
 ![the case](images/ph303_case_preview.png)
 
+![the web page](images/ph303_web.png)
+
 ## Licence
 
 GPL-3.0 (see `LICENSE`). The synth voice in `firmware/ph303/acid303.h` is a

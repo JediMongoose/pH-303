@@ -39,16 +39,6 @@
 | 5-pin DIN socket, panel mount, two-hole flange (MIDI IN, MIDI OUT) | 2 |
 | Mini snap-in rocker switch (9 × 15 mm cut-out) | 1 |
 
-## 3D printed
-
-4 filaments: black, white, green, orange. Files in `3d prints/`.
-
-- **Panel:** `pH-303_panel.3mf`.
-- **Strip lid:** `pH-303_strip_lid.3mf`.
-- **Case:** `pH-303_case.3mf`: walls and floor in one piece, printed upright on its floor (black, white rear labels).
-- **Audio module clamp:** `pH-303_audio_clamp.3mf`.
-- **Keycaps:** 14. Only the ALT and A/B test caps exist so far; the full set still has to be made.
-
 ## Other
 
 | Part | Use | Qty |

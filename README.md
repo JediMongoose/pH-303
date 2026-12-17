@@ -2,9 +2,6 @@
 
 A TB-303-style two-voice acid synth on a Raspberry Pi Pico 2 W.
 
-**pH-303**: small p, capital H (the pH of an acid), with the hyphen, as in
-the logo.
-
 Two 303 voices (A and B) play songs of 8 looping parts. The panel is for
 playing live: picking parts and songs, and turning the sound. Notes and songs
 are written on the built-in web page, over Wi-Fi.
@@ -86,7 +83,9 @@ A 0.96" SSD1306 (128 × 64, I2C) behind a 22.9 × 12.0 mm window. Every screen
 has a small status line at the top (play / stop, voice A/B, the wave, a MIDI
 socket icon while MIDI clock drives the tempo, a dot blinking on the beat,
 the tempo), one thing large in the middle and one short line or bar at the
-bottom. Mock-ups of every screen: `images/oled/oled_screens.png`.
+bottom.
+
+![the OLED screens](images/oled/oled_screens.png)
 
 - **Home:** the song name large (its number small above it); at the bottom
   the part playing and a box per bar of its loop (P2 ■■■□); a queued part
@@ -197,14 +196,12 @@ power. Keys, encoders and MIDI sockets are wired into marked pads; the pots,
 LEDs, power, DAC and OLED use pin headers J7–J11. There's no reset button:
 unplug to restart.
 
-| Drawing | What it shows |
-|---|---|
-| `images/ph303_schematic.png` | every circuit on the board, net-labelled to the Pico pins |
-| `images/ph303_board_front.png` | stripboard, component side: every part, link and panel-wire pad, hole by hole |
-| `images/ph303_board_back.png` | stripboard, copper side (mirrored): the 65 track cuts |
-| `ph303_board_build.md` | the same as tables: cuts, links, parts and pads by hole name (e.g. G14) |
-| `images/ph303_harness.png` | how everything off the board is wired: the board's pads and headers in place, then each group (keys, encoders, pots, LEDs, OLED, DAC, MIDI, power) pin by pin |
-| `images/ph303_panel_wiring.png` | the panel from the back: key buses, switch wires, LED chain order |
+Step by step, with the stripboard drawings (cuts, links, parts and pads by
+hole name): [ph303_board_build.md](ph303_board_build.md).
+
+![schematic: every circuit on the board, net-labelled to the Pico pins](images/ph303_schematic.png)
+
+![the stripboard, component side](images/ph303_board_front.png)
 
 ### Pins (Pico 2 W)
 
@@ -227,6 +224,8 @@ unplug to restart.
 4 columns × 8 rows, 26 contacts, **every contact has its own diode on the
 main board**. On the panel, one leg of each switch joins its column bus and
 the other leg has its own wire to the board.
+
+![panel wiring: the panel from the back, key buses, switch wires and the LED chain order](images/ph303_panel_wiring.png)
 
 | Column | Pin | Panel | Rows R0–R7 |
 |---|---|---|---|
@@ -251,7 +250,7 @@ one full quadrature cycle.
 
 On the stripboard, the key and encoder groups and MIDI are wire pads, not
 headers: each key, encoder pin and MIDI pin has its own marked hole
-(`ph303_board_build.md`, section 4). J7–J11 are pin headers:
+([ph303_board_build.md](ph303_board_build.md), section 4). J7–J11 are pin headers:
 
 | | Pins (top to bottom) |
 |---|---|
@@ -269,6 +268,8 @@ headers: each key, encoder pin and MIDI pin has its own marked hole
 
 Every panel wire goes through a plug, so the panel (with its keys, knobs,
 LEDs and OLED) lifts off the case in one piece.
+
+![wiring harness: the board's pads and headers, then each group pin by pin](images/ph303_harness.png)
 
 - **Headers:** pots (J8), LEDs (J9) and OLED (J11) take a 2.54 mm Dupont
   female housing on the panel cable.
@@ -349,6 +350,8 @@ mini rocker switch, 14 MX switches, 3 pots and 4 encoder modules.
 | `3d prints/` | the print files (3MF, colours assigned) |
 | `images/` | the drawings and the case render; `images/oled/` the OLED screens |
 | `firmware/` | the firmware and the test sketches |
+
+![the case](images/ph303_case_preview.png)
 
 ### Prints (`3d prints/`)
 

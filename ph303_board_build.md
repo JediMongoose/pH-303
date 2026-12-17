@@ -1,17 +1,15 @@
 # pH-303 main board: stripboard build list
 
-Drawings: [schematic](images/ph303_schematic.png) · [component side](images/ph303_board_front.png) · [copper side](images/ph303_board_back.png) · [wiring harness](images/ph303_harness.png) · [panel wiring](images/ph303_panel_wiring.png)
-
 - Board: stripboard, 145 x 63 mm, strips running left-right. Needs **24 strips x 56 holes**.
   Hold it component side up with the strips horizontal. Strip **A** is the top strip, **X** the bottom;
   columns count **1-56 from the left**. A 57th column, if your board has one, stays empty.
-- Turned over (copper side), left and right swap: column 1 is then on the right. [The copper-side drawing](images/ph303_board_back.png) is drawn that way.
+- Turned over (copper side), left and right swap: column 1 is then on the right. The copper-side drawing below is drawn that way.
 - Order: cuts, links, the low parts (diodes, resistors, ceramic caps), the DIP socket, the headers,
   the Pico's female headers, the electrolytics, and last the panel wires.
 
 ## 1. Track cuts (copper side)
 
-Drawing: [copper side](images/ph303_board_back.png).
+![copper side: the track cuts](images/ph303_board_back.png)
 
 67 cuts. Check each one with a meter afterwards: a missed cut is the usual stripboard fault.
 
@@ -49,7 +47,7 @@ Copper under the antenna weakens the Wi-Fi.
 
 ## 2. Links and wires (component side)
 
-Drawing: [component side](images/ph303_board_front.png).
+![component side: links, parts and pads](images/ph303_board_front.png)
 
 | From | To | Type | Note |
 |---|---|---|---|
@@ -64,7 +62,9 @@ Drawing: [component side](images/ph303_board_front.png).
 
 ## 3. Parts
 
-Drawings: [component side](images/ph303_board_front.png) (placement) · [schematic](images/ph303_schematic.png) (circuits).
+Placement is on the component-side drawing above; the circuits:
+
+![schematic](images/ph303_schematic.png)
 
 Diodes and resistors spanning 1-2 holes stand upright (one lead bent back down beside the body); longer ones lie flat. The encoder diodes on strip D lie flat in their own column, 4-18 mm long: keep the bare leads straight and clear of the neighbouring holes.
 
@@ -122,7 +122,9 @@ Diodes and resistors spanning 1-2 holes stand upright (one lead bent back down b
 
 ## 4. Panel wires
 
-Drawings: [wiring harness](images/ph303_harness.png) (every panel group, pin by pin) · [panel wiring](images/ph303_panel_wiring.png) (the panel from the back: key buses, LED chain).
+![wiring harness: every panel group, pin by pin](images/ph303_harness.png)
+
+![panel wiring: the panel from the back, key buses and LED chain](images/ph303_panel_wiring.png)
 
 Solder each panel wire into its pad hole (or fit a single header pin there and use a crimped lead).
 

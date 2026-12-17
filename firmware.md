@@ -30,7 +30,9 @@ what the Pico's file system held before, then writes the 8 factory songs.
   songs are saved while stopped (a flash write pauses the sound).
 - **Web page** (`web.cpp`, `web_page.cpp`): how to use it is in
   [instructions.md](instructions.md). `WEB_ENABLED 0` in `config.h` leaves
-  Wi-Fi off.
+  Wi-Fi off. Its own network is **`ph303`**, password **`12345678`**: change
+  them with `AP_SSID` and `AP_PASS` at the top of `web.cpp` (the password
+  needs at least 8 characters).
 - **Serial monitor** (115200): every key, click and pot move, and the
   processor time per audio block every 2 s ("underruns" stays 0). Commands:
   `p` print the part, `l` list the songs, `s` save now, `w` Wi-Fi / web page

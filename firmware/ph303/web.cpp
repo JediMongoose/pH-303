@@ -32,8 +32,8 @@
 
 #if WEB_ENABLED
 
-#define AP_SSID  "pH-303"
-#define AP_PASS  "acid3030"        // at least 8 characters
+#define AP_SSID  "ph303"
+#define AP_PASS  "12345678"        // at least 8 characters
 #define HOSTNAME "ph303"
 
 extern const char WEB_PAGE[];     // web_page.cpp

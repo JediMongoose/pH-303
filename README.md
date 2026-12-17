@@ -6,6 +6,11 @@ Two 303 voices (A and B) play songs of 8 looping parts. The panel is for
 playing live: picking parts and songs, and turning the sound. Notes and songs
 are written on the built-in web page, over Wi-Fi.
 
+> [!IMPORTANT]
+> **Default Wi-Fi network:** `ph303`  
+> **Password:** `12345678`  
+> **Web page:** http://192.168.4.1/ (or http://ph303.local/ once on your own Wi-Fi)
+
 ![the panel](images/ph303_layout.png)
 
 ## Features
@@ -34,6 +39,10 @@ are written on the built-in web page, over Wi-Fi.
 ![the case](images/ph303_case_preview.png)
 
 ![the web page](images/ph303_web.png)
+
+On a phone:
+
+<img src="images/ph303_web_mobile.png" alt="the web page on a phone" width="300">
 
 ## Licence
 

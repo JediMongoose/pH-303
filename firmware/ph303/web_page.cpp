@@ -107,7 +107,7 @@ input[type=range]{width:100%;accent-color:var(--or);padding:0}
  <div class="tools"><input id="wssid" placeholder="network name" style="min-width:180px">
  <input id="wpass" type="password" placeholder="password" style="min-width:160px">
  <button id="wjoin">Join</button><button id="wforget">Use own network</button></div>
- <p class="muted">If the network can't be joined within 20 s, the pH-303 makes its own network again (pH-303, password acid3030), and this page opens by itself when you join it.</p>
+ <p class="muted">If the network can't be joined within 20 s, the pH-303 makes its own network again (ph303, password 12345678), and this page opens by itself when you join it.</p>
 </section>
 </main>
 <script>

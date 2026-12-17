@@ -27,6 +27,8 @@ The panel is for playing. Notes are written on the **web page** (see below).
    song 1.
 3. **Press RUN/STOP.** Song 1 plays from its part 1.
 4. **Press the white keys 1–8** to switch parts.
+5. **To write notes:** join the Wi-Fi network **`ph303`**, password
+   **`12345678`**, and see [the web page](#the-web-page).
 
 Eight factory songs come with it, each a different style, and each part a
 step up in energy (voice B joins from part 3).
@@ -109,10 +111,19 @@ playing with a box per bar of its loop (P2 ■■■□). A queued part shows as
 Notes, parts and songs are written on the web page, from a phone or a
 computer.
 
+> [!IMPORTANT]
+> **Default Wi-Fi network:** `ph303`  
+> **Password:** `12345678`  
+> **Web page:** http://192.168.4.1/ (or http://ph303.local/ once on your own Wi-Fi)
+
 ![the web page](images/ph303_web.png)
 
-1. **The first time:** join the Wi-Fi network **pH-303** (password
-   **acid3030**). The page opens by itself; if not, go to
+On a phone:
+
+<img src="images/ph303_web_mobile.png" alt="the web page on a phone" width="300">
+
+1. **The first time:** join the Wi-Fi network **`ph303`** (password
+   **`12345678`**). The page opens by itself; if not, go to
    http://192.168.4.1/.
 2. **Your own Wi-Fi (optional):** in the page's Wi-Fi box, join your own
    network. From then on, open **http://ph303.local/** from any device on

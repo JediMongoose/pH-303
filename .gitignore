@@ -1,0 +1,21 @@
+# Only the files needed to build and use the pH-303 go to GitHub. The design
+# sources (OpenSCAD, Python scripts, SVG sources, fonts, logo, STLs) and the
+# test prints stay local.
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/BOM.md
+!/ph303_board_build.md
+!/firmware/
+!/images/
+/images/previews/
+!/3d prints/
+/3d prints/*
+!/3d prints/pH-303_*.3mf
+
+# never
+wifi_secrets.h
+__pycache__/
+build/
+*.bak

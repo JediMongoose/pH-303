@@ -109,6 +109,8 @@ playing with a box per bar of its loop (P2 ■■■□). A queued part shows as
 Notes, parts and songs are written on the web page, from a phone or a
 computer.
 
+![the web page](images/ph303_web.png)
+
 1. **The first time:** join the Wi-Fi network **pH-303** (password
    **acid3030**). The page opens by itself; if not, go to
    http://192.168.4.1/.

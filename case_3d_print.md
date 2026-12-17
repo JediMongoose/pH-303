@@ -4,6 +4,21 @@ The panel, case, keycaps and knobs are 3D-printed. Back to the [README](README.m
 
 ![the case](images/ph303_case_preview.png)
 
+## Panel design
+
+**240 × 166 mm.** Every key is 22 mm from its neighbours (17.5 mm caps, a
+3.5 mm web between the openings), RUN/STOP and ENTER 10 mm further on from
+key 8. The columns line up top to bottom: CUT OFF / WAVE / FUNC / key 1,
+RESONANCE / A/B / ALT / key 2, and on the right MIX A/B / SONG / ENTER /
+RUN/STOP. The six knobs run from the key-1 column to the RUN/STOP column,
+37.2 mm apart. The logo sits between the 4-key cluster and the OLED; the
+logo, the OLED and the SONG encoder are level with the middle of the
+cluster. All text is at least 3.8 mm tall.
+
+**Colours:** default functions in **white**, the ALT layer in **green** (as
+the green ALT key; the logo shares it), the FUNC layer in **orange** (as the
+orange FN key). There are no ALT / FN row names: the colour says which.
+
 ## Prints (`3d prints/`)
 
 Printed on a 4-head Snapmaker U1; each 3MF has its colours assigned.

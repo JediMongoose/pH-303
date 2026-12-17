@@ -2,17 +2,6 @@
 
 A guide to playing the pH-303. Back to the [README](README.md).
 
-> [!IMPORTANT]
-> ### Wi-Fi password
->
-> | **Network** | **`ph303`** |
-> |---|---|
-> | **Password** | **`12345678`** |
-> | **Web page** | **http://192.168.4.1/** |
->
-> On your own Wi-Fi (once you've joined it from the page): **http://ph303.local/**.
-> Forgotten? Press **FUNC + ENTER**: the OLED shows all of this, with a QR code.
-
 ![the panel](images/ph303_layout.png)
 
 ## The idea

@@ -28,20 +28,10 @@ are written on the built-in web page, over Wi-Fi.
 | [electronics.md](electronics.md) | pins, key matrix, connections, panel plugs, the DAC module |
 | [ph303_board_build.md](ph303_board_build.md) | building the main board step by step |
 | [case_3d_print.md](case_3d_print.md) | the panel design, the 3D prints and how the case goes together |
-| [firmware.md](firmware.md) | building and uploading the firmware, settings, test sketches |
+| [firmware.md](firmware.md) | building and uploading the firmware, settings, the hardware test |
 | [BOM.md](BOM.md) | every part |
 
-![the OLED screens](images/oled/oled_screens.png)
-
 ![the case](images/ph303_case_preview.png)
-
-## Files
-
-| Folder | What's in it |
-|---|---|
-| `firmware/` | the firmware and the test sketches |
-| `3d prints/` | the print files (3MF, colours assigned) |
-| `images/` | the drawings, the case render and the OLED screens |
 
 ## Licence
 

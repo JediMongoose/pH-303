@@ -40,12 +40,19 @@ what the Pico's file system held before, then writes the 8 factory songs.
   starts playing 2 s after power-up and ignores the pots (for testing
   without the panel); `COL_PINS` gives the matrix column order.
 
-## Test sketches
+## Hardware test
 
-Plain `rp2040:rp2040:rpipico2w` builds in `firmware/tests/`:
+`firmware/tests/hw_test/` checks the whole machine piece by piece, without
+the synth firmware. Build and upload it with the same commands (folder
+`firmware/tests/hw_test`), then open the serial monitor at 115200; everything
+also shows on the OLED.
 
-| Sketch | Checks |
-|---|---|
-| `board_test` | the bare main board, with nothing plugged in |
-| `matrix_test` | the key matrix: column pulls and shorts, then every contact by name as it closes |
-| `hw_test` | everything piece by piece: keys (white keys play notes and light the PART LEDs), encoders, pots (%), LEDs, OLED, audio (ENTER toggles a 440 Hz tone), MIDI in and out |
+- **Keys:** each press and release is printed and shown; white keys light
+  their PART LED, function keys the STEP strip.
+- **Encoders:** turning counts up and down; pushing is a key.
+- **Pots:** their position, 0–100 %, as bars on the OLED.
+- **LEDs:** at start, all 24 light one by one.
+- **Audio:** the white keys play notes; ENTER toggles a steady 440 Hz test
+  tone.
+- **MIDI:** incoming bytes are printed (note-ons play); every white key
+  sends a note on / off on channel 1.

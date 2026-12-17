@@ -49,7 +49,7 @@ the other leg has its own wire to the board.
 
 The board drawings show C0 on GP8 and C1 on GP9; the commons are wired the
 other way round, and the firmware follows the wiring (`COL_PINS = { 9, 8,
-10, 11 }` in `config.h`, `hw_test` and `matrix_test`). The firmware turns off
+10, 11 }` in `config.h` and `hw_test`). The firmware turns off
 the RP2350's default pull-downs on the column pins, which otherwise make
 ghost key presses.
 

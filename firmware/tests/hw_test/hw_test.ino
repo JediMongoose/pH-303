@@ -16,7 +16,7 @@
 //    MIDI IN   incoming bytes are printed (and note-ons play)
 //    MIDI OUT  every white key sends a note on / off (channel 1)
 //
-//  Pins as in README.md ("Pins (Pico 2 W)").
+//  Pins as in electronics.md ("Pins (Pico 2 W)").
 // ============================================================================
 #include <Arduino.h>
 #include <Wire.h>

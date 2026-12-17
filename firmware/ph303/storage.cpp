@@ -141,6 +141,12 @@ void storagePoll() {
 // ---------------------------------------------------------------- for the web page
 // (all on core 0; the ones that write flash are only called while stopped)
 bool storageOk() { return fsOk; }
+bool storageFsUsage(uint32_t &used, uint32_t &total) {   // the file system's bytes (OLED system page)
+  FSInfo i;
+  if (!fsOk || !LittleFS.info(i)) return false;
+  used = i.usedBytes; total = i.totalBytes;
+  return true;
+}
 bool storageExists(int num) { return num >= 0 && num < NUM_SONGS && exists[num]; }
 int  storageBufOf(int num) { if (num < 0) return -1; for (int b = 0; b < NUM_BUFS; b++) if (bufSong[b] == num) return b; return -1; }
 int  storageFreeSlot() { for (int i = 0; i < NUM_SONGS; i++) if (!exists[i]) return i; return -1; }
@@ -289,11 +295,13 @@ void songClear(SongData &s, const char *name) {
 
 // ---------------------------------------------------------------- factory songs
 // Eight songs, one per style, each in its own key. Part n is energy level n:
-// part 1 is a bare pulse on the root, part 8 full on. The full-on line is made
-// first; the lower levels keep fewer of its notes (beats first, then
-// off-beats), drop its octave jumps, accents and slides. Each part loops 4
-// bars: 3 bars of its level and a bar of the next, leaning into the next part.
-// Voice B (a second bass line in A's gaps) comes in at part 3.
+// part 1 already grooves (about half the full line's notes, with some of its
+// accents, slides and octave jumps), part 8 is full on. The full-on line is
+// made first; the lower levels keep fewer of its notes (beats first, then
+// off-beats) and fewer of its accents, slides and octave jumps. Each part
+// loops 4 bars: 3 bars of its level and a bar of the next, leaning into the
+// next part; part 8's last bar is a peak fill. Voice B (a second bass line in
+// A's gaps) plays in every part, busier part by part.
 // Deterministic: the same every time.
 struct VSound { float cut, res, env, dec, acc, wave, drive, send, sub; };
 struct Style {
@@ -399,26 +407,40 @@ static void fullB(Line &l, const Style &st) {
   }
 }
 
-// energy level e (0..7) of a full line: keep[e] of its notes, in step order
+// energy level e (0..7) of a full line: from keep0 of its notes (in step
+// order) at level 0 up to all of them at level 7. With fill, a sparse line
+// gets ghost notes in its rests so that level e has at least keep0 + e notes
+// (every part busier than the one before)
 static void level(Line &out, const Line &full, const uint8_t ord[NUM_STEPS], const Style &st,
-                  int e, const uint8_t *keep, const uint8_t rAcc[], const uint8_t rSlide[]) {
+                  int e, int keep0, bool fill, const uint8_t rAcc[], const uint8_t rSlide[], const uint8_t rUp[]) {
+  int total = 0;
+  for (int s = 0; s < NUM_STEPS; s++) if (full.note[s] >= 0) total++;
+  if (keep0 > total) keep0 = total;
+  int keep = keep0 + ((total - keep0) * e + 3) / 7;
+  int pct = 50 + 50 * e / 7;                                   // accents, slides, octave jumps kept (%)
   bool kept[NUM_STEPS] = {};
   int n = 0;
-  for (int k = 0; k < NUM_STEPS && n < keep[e]; k++) {
+  for (int k = 0; k < NUM_STEPS && n < keep; k++) {
     int s = ord[k];
     if (full.note[s] >= 0) { kept[s] = true; n++; }
+  }
+  bool ghost[NUM_STEPS] = {};
+  for (int k = 0; fill && k < NUM_STEPS && n < keep0 + e; k++) {
+    int s = ord[k];
+    if (full.note[s] == -1) { ghost[s] = true; n++; }
   }
   int8_t prev = -1;
   for (int s = 0; s < NUM_STEPS; s++) {
     if (kept[s]) {
       int note = full.note[s];
-      if (e < 4 && note >= st.root + 12) note -= 12;          // octave jumps from level 5
-      if (e < 2) note = st.root;                               // levels 1-2: the root only
-      else if (e < 3 && note != st.root && note != st.root + 7) note = st.root;   // 3: root + fifth
+      if (note >= st.root + 12 && rUp[s] >= pct) note -= 12;  // octave jumps: more of them part by part
       uint8_t f = 0;
-      if ((full.flags[s] & 1) && rAcc[s] < 100 * e / 7) f |= 1;
-      if ((full.flags[s] & 2) && e >= 3 && rSlide[s] < 100 * e / 7) f |= 2;
+      if ((full.flags[s] & 1) && rAcc[s] < pct) f |= 1;
+      if ((full.flags[s] & 2) && rSlide[s] < pct) f |= 2;
       out.note[s] = note; out.flags[s] = f; prev = s;
+    } else if (ghost[s]) {                                   // root on the 8ths, up high on the 16ths
+      out.note[s] = st.root + (s % 4 == 3 ? st.scale[st.nsc - 1] : s & 1 ? 12 : 0);
+      out.flags[s] = 0; prev = s;
     } else if (full.note[s] == -2 && prev >= 0) {           // the full line's ties stay
       out.note[s] = -2; out.flags[s] = 0;
     } else { out.note[s] = -1; out.flags[s] = 0; prev = -1; }
@@ -432,23 +454,26 @@ static void factorySong(int n, SongData &s) {
   Line fa, fb;
   fullA(fa, st);
   fullB(fb, st);
-  uint8_t orderA[NUM_STEPS], orderB[NUM_STEPS], rAcc[NUM_STEPS], rSlide[NUM_STEPS];
+  uint8_t orderA[NUM_STEPS], orderB[NUM_STEPS], rAcc[NUM_STEPS], rSlide[NUM_STEPS], rUp[NUM_STEPS];
   stepOrder(orderA);
   stepOrder(orderB);
   for (int i = 0; i < NUM_STEPS; i++) { rAcc[i] = rnd(100); rSlide[i] = rnd(100); }
-  static const uint8_t KEEP_A[8] = { 2, 3, 4, 6, 8, 10, 12, 16 };
-  static const uint8_t KEEP_B[8] = { 1, 1, 2, 2, 3, 4, 5, 16 };
+  for (int i = 0; i < NUM_STEPS; i++) rUp[i] = rnd(100);
   Line la[8], lb[8];
   for (int e = 0; e < 8; e++) {
-    level(la[e], fa, orderA, st, e, KEEP_A, rAcc, rSlide);
-    level(lb[e], fb, orderB, st, e, KEEP_B, rAcc, rSlide);
+    level(la[e], fa, orderA, st, e, 8, true, rAcc, rSlide, rUp);    // A: from 8 notes a bar
+    level(lb[e], fb, orderB, st, e, 3, false, rAcc, rSlide, rUp);    // B: from 3
   }
+  // part 8's last bar: the peak, the full line with its gaps filled an octave up
+  Line peak = fa;
+  for (int i = 1; i < NUM_STEPS; i += 2)
+    if (peak.note[i] == -1) { peak.note[i] = st.root + 12 + (i % 4 == 3 ? st.scale[st.nsc - 1] - 12 : 0); peak.flags[i] = i % 4 == 1 ? 1 : 0; }
   for (int p = 0; p < NUM_PARTS; p++) {
     s.bars[p] = 4;
     for (int b = 0; b < 4; b++) {
-      int e = (b == 3 && p < NUM_PARTS - 1) ? p + 1 : p;
-      toSteps(s.steps[p][b][0], la[e]);
-      if (p >= 2) toSteps(s.steps[p][b][1], lb[e]);           // B from part 3
+      const Line &a = b < 3 ? la[p] : p < NUM_PARTS - 1 ? la[p + 1] : peak;
+      toSteps(s.steps[p][b][0], a);
+      toSteps(s.steps[p][b][1], lb[b < 3 || p == NUM_PARTS - 1 ? p : p + 1]);
     }
   }
   for (int v = 0; v < NUM_VOICES; v++) {

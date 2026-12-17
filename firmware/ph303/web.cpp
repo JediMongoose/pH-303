@@ -518,8 +518,18 @@ void webPrintStatus() {
   else Serial.printf("web: on \"%s\", http://%s.local/ or http://%s/\n", ssid.c_str(), HOSTNAME, ipStr().c_str());
 }
 
+void webInfo(WebInfo &w) {
+  memset(&w, 0, sizeof w);
+  w.mode = mode == N_AP ? 1 : mode == N_JOIN ? 2 : mode == N_STA ? 3 : 0;
+  strncpy(w.ssid, mode == N_AP ? AP_SSID : ssid.c_str(), sizeof w.ssid - 1);
+  if (mode == N_AP) strncpy(w.pass, AP_PASS, sizeof w.pass - 1);
+  strncpy(w.host, HOSTNAME ".local", sizeof w.host - 1);
+  if (mode == N_AP || mode == N_STA) strncpy(w.ip, ipStr().c_str(), sizeof w.ip - 1);
+}
+
 #else
 void webSetup() {}
 void webLoop() {}
 void webPrintStatus() {}
+void webInfo(WebInfo &w) { memset(&w, 0, sizeof w); }
 #endif

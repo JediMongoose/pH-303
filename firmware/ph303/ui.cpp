@@ -24,6 +24,8 @@
 #include <hardware/gpio.h>
 #include "shared.h"
 #include "oled.h"
+#include "qrcodegen.h"
+#include "flask_bitmap.h"
 
 static Adafruit_NeoPixel strip(NUM_LEDS, LED_PIN, NEO_GRB + NEO_KHZ800);
 
@@ -85,7 +87,10 @@ static float potRaw[3], potVal[3], potPrev[3];
 static bool  picked[3];
 static bool  ignoreKey[NUM_KEYS];                   // held at power-up: ignored until released
 
-static uint32_t splashUntil = 0;
+static uint32_t infoUntil = 0;                      // the info pages (FUNC + ENTER): Wi-Fi, system, about
+static int8_t   infoPage = 0;
+#define INFO_PAGES 3
+#define INFO_MS    30000
 static int8_t   showP = -1;                         // value on show (a Param, or SHOW_BARS)
 #define SHOW_BARS 100
 static bool     showFast = false;
@@ -116,7 +121,7 @@ static void rearmPots() {
 
 static void show(int p, bool fast = false) {
   showP = p; showFast = fast; showUntil = millis() + 2000;
-  listOpen = false; pickPot = -1;
+  listOpen = false; pickPot = -1; infoUntil = 0;
 }
 
 static int  songNum() { return bufSong[g.curBuf]; }
@@ -229,6 +234,18 @@ void uiReloadCurrent() {
 }
 
 static void keyPressed(int k) {
+  if (k == K_ENTER && keyDown[K_FUNC]) {             // FUNC + ENTER: the info pages (again: close them)
+    infoUntil = infoUntil ? 0 : millis() + INFO_MS;
+    infoPage = 0;
+    listOpen = false;
+    return;
+  }
+  if (k == K_ENTER && infoUntil) {                   // ENTER: the next page
+    infoPage = (infoPage + 1) % INFO_PAGES;
+    infoUntil = millis() + INFO_MS;
+    return;
+  }
+  if (k != K_FUNC) infoUntil = 0;                    // any other key closes it (and still does its job)
   if (k >= K_PART1 && k <= K_PART8) { selectPart(k - K_PART1); return; }
   switch (k) {
     case K_RUN:
@@ -280,6 +297,11 @@ static void processEncoders() {
     int  n = clicks * (fast ? FAST_STEPS : 1);
     bool fn = keyDown[K_FUNC], alt = keyDown[K_ALT] && !fn;
     Serial.printf("%s%s%s %+d\n", fn ? "FUNC + " : alt ? "ALT + " : "", ENC_NAME[e], fast ? " (pushed: fast)" : "", clicks);
+    if (infoUntil && e == ENC_SONG && !fn && !alt) {  // the info pages: SONG turns the page
+      infoPage = (infoPage + (clicks > 0 ? 1 : INFO_PAGES - 1)) % INFO_PAGES;
+      infoUntil = millis() + INFO_MS;
+      continue;
+    }
     float d = n / 127.0f;
     switch (e) {
       case ENC_DECAY:
@@ -534,21 +556,153 @@ static void screenPickup() {
 
 static void screenMessage() {
   statusLine();
-  oTextC(64, 24, msg[0]);
-  oTextC(64, 36, msg[1]);
+  oTextAs(64 - oTextW(msg[0]) / 2, 24, msg[0]);     // as written: network names and passwords
+  oTextAs(64 - oTextW(msg[1]) / 2, 36, msg[1]);
 }
 
-static void screenSplash() {
-  oled.setTextColor(1);
-  oled.setTextSize(3);
-  oled.setCursor(64 - (6 * 3 * 6 - 3) / 2, 21);   // centred: 21 px tall
-  oled.print("pH-303");
+// ---------------------------------------------------------------- Wi-Fi screen
+// a QR code on the left (its own network: a phone camera joins it; on a
+// network: it opens the page), the details on the right
+static uint8_t qr[qrcodegen_BUFFER_LEN_FOR_VERSION(5)];
+static bool    qrOk = false;
+static char    qrText[96] = "";
+
+static void qrEscape(char *&o, const char *s, const char *end) {   // WIFI: strings escape \ ; , : "
+  for (; *s && o < end - 2; s++) {
+    if (strchr("\\;,:\"", *s)) *o++ = '\\';
+    *o++ = *s;
+  }
+}
+
+static void qrMake(const char *text) {
+  if (!strcmp(text, qrText)) return;                  // unchanged: keep the one made
+  strncpy(qrText, text, sizeof qrText - 1);
+  static uint8_t tmp[sizeof qr];
+  qrOk = qrcodegen_encodeText(text, tmp, qr, qrcodegen_Ecc_LOW, 1, 5, qrcodegen_Mask_AUTO, true);
+}
+
+static int qrDraw() {                                 // returns the width used
+  if (!qrOk) return 0;
+  int n = qrcodegen_getSize(qr);
+  int k = n + 2 <= 32 ? 2 : 1;                        // 2 px a module up to version 3
+  int q = constrain((64 / k - n) / 2, 1, 2);          // the quiet border (lit): 2 leaves room for 11 characters
+  int w = (n + 2 * q) * k, y0 = (64 - w) / 2;
+  oRect(0, y0, w, w, true);
+  for (int y = 0; y < n; y++)
+    for (int x = 0; x < n; x++)
+      if (qrcodegen_getModule(qr, x, y)) oled.fillRect((q + x) * k, y0 + (q + y) * k, k, k, 0);
+  return w;
+}
+
+static void pageDots(bool onBar) {                    // top right: which info page
+  for (int i = 0; i < INFO_PAGES; i++)
+    oRect(116 + i * 4, 3, 3, 3, i == infoPage, !onBar);
+}
+
+static void screenSystem() {
+  static uint32_t at = 0, heapFree, heapTotal, fsUsed, fsTotal;
+  static float temp;
+  static bool fsOk;
+  uint32_t now = millis();
+  if (!at || now - at >= 500) {                       // twice a second is plenty (the file system is walked)
+    at = now | 1;
+    heapFree = rp2040.getFreeHeap(); heapTotal = rp2040.getTotalHeap();
+    fsOk = storageFsUsage(fsUsed, fsTotal);
+    temp = analogReadTemp();
+  }
+  oRect(0, 0, 128, 10, true);
+  oText(2, 1, "SYSTEM", 1, false);
+  pageDots(true);
+  const int budget = AUDIO_BLOCK * 1000000L / SAMPLE_RATE;
+  char b[24];
+  oText(0, 13, "AUDIO CPU");
+  snprintf(b, sizeof b, "%lu%% MAX %lu%%", (unsigned long)(g.cpuAvgUs * 100 / budget), (unsigned long)(g.cpuMaxUs * 100 / budget));
+  oTextR(127, 13, b);
+  oText(0, 23, "DROPOUTS");
+  snprintf(b, sizeof b, "%lu", (unsigned long)g.underruns);
+  oTextR(127, 23, b);
+  oText(0, 33, "RAM FREE");
+  snprintf(b, sizeof b, "%luK/%luK", (unsigned long)(heapFree / 1024), (unsigned long)(heapTotal / 1024));
+  oTextR(127, 33, b);
+  oText(0, 43, "FLASH");
+  if (fsOk) snprintf(b, sizeof b, "%luK/%luK", (unsigned long)(fsUsed / 1024), (unsigned long)(fsTotal / 1024));
+  else strcpy(b, "NO FILES");
+  oTextR(127, 43, b);
+  uint32_t up = now / 1000;
+  snprintf(b, sizeof b, "UP %lu:%02lu:%02lu", (unsigned long)(up / 3600), (unsigned long)(up / 60 % 60), (unsigned long)(up % 60));
+  oText(0, 55, b);
+  snprintf(b, sizeof b, "%dC", (int)lroundf(temp));
+  oTextR(127, 55, b);
+}
+
+static void screenAbout() {
+  qrMake("HTTPS://GITHUB.COM/JEDIMONGOOSE/PH-303");  // capitals: the QR code's compact mode (GitHub ignores case)
+  int x = qrDraw() + 4;
+  pageDots(false);
+  oTextAs(x, 1, "pH-303");
+  oText(x, 13, "TWO-VOICE");
+  oText(x, 23, "303 SYNTH");
+  oInvLabel(x, 36, "SCAN FOR");
+  oText(x, 46, "CODE, DOCS");
+  oText(x, 56, "& UPDATES");
+}
+
+static void screenWifi() {
+  WebInfo w;
+  webInfo(w);
+  char b[96], t[12];
+  if (w.mode == 1 || w.mode == 3) {
+    if (w.mode == 1) {
+      char *o = b, *end = b + sizeof b;
+      o += snprintf(o, end - o, "WIFI:T:WPA;S:");
+      qrEscape(o, w.ssid, end - 6);
+      o += snprintf(o, end - o, ";P:");
+      qrEscape(o, w.pass, end - 3);
+      snprintf(o, end - o, ";;");
+    } else snprintf(b, sizeof b, "http://%s/", w.ip);
+    qrMake(b);
+    int x = qrDraw() + 4;
+    pageDots(false);
+    snprintf(t, sizeof t, "%.11s", w.ssid);
+    if (w.mode == 1) {
+      oInvLabel(x, 1, "NETWORK");  oTextAs(x, 11, t);
+      snprintf(t, sizeof t, "%.11s", w.pass);
+      oInvLabel(x, 23, "PASSWORD"); oTextAs(x, 33, t);
+    } else {
+      oInvLabel(x, 1, "WI-FI");    oTextAs(x, 11, t);
+      oInvLabel(x, 23, "WEB PAGE");
+      snprintf(t, sizeof t, "%.11s", w.host);
+      oTextAs(x, 33, t);
+    }
+    if (strlen(w.ip) <= 11) oText(x, 50, w.ip);
+    else {                                            // 192.168.100.200: over two lines, after the second dot
+      const char *d = strchr(strchr(w.ip, '.') + 1, '.') + 1;
+      snprintf(t, sizeof t, "%.*s", (int)(d - w.ip), w.ip);
+      oText(x, 45, t);
+      oText(x, 55, d);
+    }
+    return;
+  }
+  oRect(0, 0, 128, 10, true);
+  oTextC(64, 1, "WI-FI", 1, false);
+  pageDots(true);
+  if (w.mode == 2) {
+    oTextC(64, 18, "JOINING");
+    snprintf(b, sizeof b, "%.21s", w.ssid);
+    oTextAs(64 - oTextW(b) / 2, 30, b);
+    oTextC(64, 46, "ONE MOMENT");
+  } else {
+    oTextC(64, 24, "OFF");
+    oTextC(64, 36, "(WEB_ENABLED 0)");
+  }
 }
 
 static void drawScreen() {
   uint32_t now = millis();
   oled.fillScreen(0);
-  if (now < splashUntil) screenSplash();
+  if (infoUntil && (int32_t)(now - infoUntil) < 0) {
+    if (infoPage == 1) screenSystem(); else if (infoPage == 2) screenAbout(); else screenWifi();
+  }
   else if (now < msgUntil) screenMessage();
   else if (listOpen && now < listUntil) screenSongs();
   else if (pickPot >= 0 && now < pickUntil) screenPickup();
@@ -556,7 +710,107 @@ static void drawScreen() {
   else if (keyDown[K_FUNC] || keyDown[K_ALT]) screenLayer(keyDown[K_FUNC]);
   else screenHome();
   if (listOpen && now >= listUntil) listOpen = false;
+  if (infoUntil && (int32_t)(now - infoUntil) >= 0) infoUntil = 0;
   oledShow();
+}
+
+// ---------------------------------------------------------------- start-up
+// The glass stays dark until this runs (its RAM is random at power-up).
+// Snow fades in, the logo (the case's flask and pH-303) tunes in out of it
+// like an old TV, the flask fills up from the bottom, then it all dissolves
+// into the home screen. The LED swoosh runs along with the tuning. ~2.3 s.
+static uint32_t rngState = 1;
+static inline uint32_t rnd() { rngState ^= rngState << 13; rngState ^= rngState >> 17; rngState ^= rngState << 5; return rngState; }
+static inline uint8_t pixHash(int x, int y) {        // a fixed random order for the dissolve
+  uint32_t h = (uint32_t)x * 374761393u + (uint32_t)y * 668265263u;
+  h = (h ^ (h >> 13)) * 1274126177u;
+  return (h ^ (h >> 16)) & 0xFF;
+}
+static inline bool getPx(const uint8_t *b, int x, int y) {
+  return x >= 0 && x < 128 && (b[y * 16 + (x >> 3)] & (0x80 >> (x & 7)));
+}
+
+static void bootIntro() {
+  if (!oledPresent()) { bootSwoosh(); return; }
+  static uint8_t logo[1024], home[1024];
+  const int FX = 2, FY = (64 - FLASK_H) / 2;          // the flask on the left, pH-303 beside it (as drawn)
+  oled.fillScreen(0);                                 // the logo: the flask empty
+  oled.drawBitmap(FX, FY, FLASK_OUTLINE, FLASK_W, FLASK_H, 1);
+  oled.setTextColor(1);
+  oled.setTextSize(2);
+  oled.setCursor(FX + FLASK_W + 6, 38);
+  oled.print("pH-303");
+  oled.setTextSize(1);
+  memcpy(logo, oled.getBuffer(), sizeof logo);
+  oled.fillScreen(0);
+  screenHome();
+  memcpy(home, oled.getBuffer(), sizeof home);
+
+  const uint32_t SNOW = 350, TUNE = 1150, HOLD = 1850, END = 2350;
+  rngState = time_us_32() | 1;
+  uint8_t *buf = oled.getBuffer();
+  uint32_t t0 = millis();
+  bool on = false;
+  int ledsShown = -1;
+  for (;;) {
+    uint32_t t = millis() - t0;
+    if (t > END) break;
+    if (t < SNOW) {                                   // snow
+      for (int i = 0; i < 1024; i++) buf[i] = rnd();
+    } else if (t < TUNE) {                            // the logo tunes in
+      float u = (t - SNOW) / (float)(TUNE - SNOW);
+      uint8_t keep = (uint8_t)(u * u * 255), noise = (uint8_t)((1 - u) * 128);
+      int amp = (int)((1 - u) * (1 - u) * 48);
+      int shift = 0;
+      for (int y = 0; y < 64; y++) {
+        if ((y & 3) == 0) shift = amp ? (int)(rnd() % (2 * amp + 1)) - amp : 0;   // torn bands
+        for (int bx = 0; bx < 16; bx++) {
+          uint8_t v = 0;
+          for (int bit = 0; bit < 8; bit++) {
+            int x = bx * 8 + bit;
+            uint32_t r = rnd();
+            bool px = (r & 0xFF) < keep ? getPx(logo, x + shift, y) : ((r >> 8) & 0xFF) < noise;
+            if (px) v |= 0x80 >> bit;
+          }
+          buf[y * 16 + bx] = v;
+        }
+      }
+    } else {
+      memcpy(buf, logo, 1024);
+      float u = constrain((t - TUNE) / 500.0f, 0.0f, 1.0f);   // the flask fills from the bottom
+      int top = FLASK_H - (int)(u * u * (2 - u) * FLASK_H);   // eases in, slows at the top
+      const int bw = (FLASK_W + 7) / 8;
+      for (int y = top; y < FLASK_H; y++)
+        for (int x = 0; x < FLASK_W; x++)
+          if (FLASK_LIQUID[y * bw + (x >> 3)] & (0x80 >> (x & 7))) oled.drawPixel(FX + x, FY + y, 1);
+      if (t >= HOLD) {                                // dissolve into the home screen, sparkling at the edge
+        memcpy(logo, buf, 1024);                      // (logo now holds the full flask)
+        int v = (int)((t - HOLD) / (float)(END - HOLD) * 284);
+        for (int y = 0; y < 64; y++)
+          for (int x = 0; x < 128; x++) {
+            int d = v - pixHash(x, y);
+            bool px = d < 0 ? getPx(logo, x, y) : d < 28 ? true : getPx(home, x, y);
+            uint8_t &by = buf[y * 16 + (x >> 3)], m = 0x80 >> (x & 7);
+            by = px ? (by | m) : (by & ~m);
+          }
+      }
+    }
+    oledShowNow();
+    if (!on) { oledContrast(0); oledPower(true); on = true; }
+    if (t < SNOW) oledContrast((uint8_t)(t * 0xCF / SNOW));
+    else oledContrast(0xCF);
+    int led = t < SNOW ? -1 : (int)((t - SNOW) * (16 + NUM_PARTS) / (TUNE - SNOW));   // the LED swoosh
+    if (led != ledsShown) {
+      ledsShown = led;
+      strip.clear();
+      if (led >= 0 && led < 16 + NUM_PARTS)
+        strip.setPixelColor(led < 16 ? LED_STEP0 + led : partLed(led - 16), led < 16 ? voiceCol(0, 0.6f) : voiceCol(1, 0.6f));
+      strip.show();
+    }
+  }
+  memcpy(buf, home, 1024);
+  oledShowNow();
+  strip.clear(); strip.show();
 }
 
 // ============================================================ setup / loop
@@ -580,9 +834,8 @@ void uiSetup() {
   strip.clear();
   strip.show();
   oledSetup();
-  splashUntil = millis() + 1500;
+  bootIntro();
   drawScreen();
-  bootSwoosh();
   lastSwap = g.swapCount;
   Serial.println("panel: keys, encoder clicks and pot moves are printed here");
 }

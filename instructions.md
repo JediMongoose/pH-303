@@ -2,6 +2,17 @@
 
 A guide to playing the pH-303. Back to the [README](README.md).
 
+> [!IMPORTANT]
+> ### Wi-Fi password
+>
+> | **Network** | **`ph303`** |
+> |---|---|
+> | **Password** | **`12345678`** |
+> | **Web page** | **http://192.168.4.1/** |
+>
+> On your own Wi-Fi (once you've joined it from the page): **http://ph303.local/**.
+> Forgotten? Press **FUNC + ENTER**: the OLED shows all of this, with a QR code.
+
 ![the panel](images/ph303_layout.png)
 
 ## The idea
@@ -23,15 +34,16 @@ The panel is for playing. Notes are written on the **web page** (see below).
    Y-cable into two channels (or a stereo input): a plain stereo cable into
    one balanced input cancels the sound.
 2. **Power:** plug a USB cable into the USB socket at the back and switch
-   POWER on. The OLED shows the pH-303 logo, then the home screen with
+   POWER on. The OLED's snow tunes in to the pH-303 logo, which then
+   dissolves into the home screen with
    song 1.
 3. **Press RUN/STOP.** Song 1 plays from its part 1.
 4. **Press the white keys 1–8** to switch parts.
 5. **To write notes:** join the Wi-Fi network **`ph303`**, password
    **`12345678`**, and see [the web page](#the-web-page).
 
-Eight factory songs come with it, each a different style, and each part a
-step up in energy (voice B joins from part 3).
+Eight factory songs come with it, each a different style. Both voices play
+from part 1, and each part is a step up in energy, to full on at part 8.
 
 ## Keys
 
@@ -42,6 +54,7 @@ step up in energy (voice B joins from part 3).
 | **A/B** | which voice the panel controls (shown on the OLED and in the STEP strip's colour: A green, B magenta) |
 | **WAVE** | saw / square for that voice |
 | **ENTER** | load the song picked in the song list |
+| **FUNC + ENTER** | the info pages: Wi-Fi, system and about (see [Lights and screen](#lights-and-screen)); again, or any other key, closes them |
 | **FUNC** (orange) | hold: the knobs reach the orange settings |
 | **ALT** (green) | hold: the knobs reach the green settings |
 
@@ -90,7 +103,8 @@ song: they stay where you set them. Saving pauses the sound for a moment,
 so it never happens while playing: to keep a change, stop.
 
 **Factory songs:** hold **FUNC + ALT** while switching on to write the
-factory songs 1–8 again (your other songs stay).
+factory songs 1–8 again (your other songs stay). This also brings in a newer
+firmware's factory songs.
 
 ## Lights and screen
 
@@ -104,6 +118,16 @@ The home screen shows the song's name large, and at the bottom the part
 playing with a box per bar of its loop (P2 ■■■□). A queued part shows as
 `> P5`, blinking.
 
+**Info pages:** **FUNC + ENTER** opens three pages; **ENTER** or turning
+**SONG** goes to the next one (the dots at the top right show which), and
+FUNC + ENTER again or any other key closes them (they also close after 30 s).
+
+| Page | Shows |
+|---|---|
+| **Wi-Fi** | the network, its password (on its own network) and the web page's address, next to a QR code: a phone camera joins the network, or, on your Wi-Fi, opens the page |
+| **System** | the sound engine's processor load (average and peak), audio dropouts (should stay 0), free RAM, flash used by the songs, how long it's been on, and the chip's temperature |
+| **About** | a QR code to the pH-303's GitHub page: the code, these docs and updates |
+
 ![the OLED screens](images/oled/oled_screens.png)
 
 ## The web page
@@ -112,9 +136,15 @@ Notes, parts and songs are written on the web page, from a phone or a
 computer.
 
 > [!IMPORTANT]
-> **Default Wi-Fi network:** `ph303`  
-> **Password:** `12345678`  
-> **Web page:** http://192.168.4.1/ (or http://ph303.local/ once on your own Wi-Fi)
+> ### Wi-Fi password
+>
+> | **Network** | **`ph303`** |
+> |---|---|
+> | **Password** | **`12345678`** |
+> | **Web page** | **http://192.168.4.1/** |
+>
+> On your own Wi-Fi (once you've joined it from the page): **http://ph303.local/**.
+> Forgotten? Press **FUNC + ENTER**: the OLED shows all of this, with a QR code.
 
 ![the web page](images/ph303_web.png)
 
@@ -130,6 +160,10 @@ On a phone:
    that network (the address also shows on the OLED when it connects). If
    your network can't be found within 20 s, the pH-303 makes its own
    network again.
+3. **Lost the address?** Press **FUNC + ENTER**. The OLED shows the
+   network, the password (on its own network) and the address, next to a
+   QR code: point a phone's camera at it to join its own network, or, on
+   your Wi-Fi, to open the page.
 
 On the page:
 

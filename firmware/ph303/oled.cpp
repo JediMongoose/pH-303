@@ -43,14 +43,23 @@ void oledSetup() {
     0xD9, 0xF1,       // pre-charge
     0xDB, 0x40,       // VCOM detect
     0xA4, 0xA6,       // show RAM, not inverted
-    0xAF,             // display on
-  };
+  };                  // stays off: its RAM is random snow until a frame is sent (oledPower)
   present = cmds(INIT, sizeof INIT);
   memset(shown, 0, sizeof shown);
   Serial.println(present ? "oled: found" : "oled: NOT FOUND (check J11 and the address)");
 }
 
 bool oledPresent() { return present; }
+
+void oledPower(bool on) { uint8_t c = on ? 0xAF : 0xAE; if (present) cmds(&c, 1); }
+void oledContrast(uint8_t v) { uint8_t c[2] = { 0x81, v }; if (present) cmds(c, 2); }
+
+void oledShowNow() {                  // send the canvas now (blocking, ~25 ms)
+  while (oledBusy()) oledPump();
+  firstFrame = true;
+  oledShow();
+  while (oledBusy()) oledPump();
+}
 bool oledBusy() { return txPos >= 0; }
 
 // canvas (row-major, 1 bit per pixel, MSB first) -> SSD1306 pages
@@ -99,12 +108,21 @@ void oledPump() {
 void oGlyphK(int x, int y, char c, int k, bool lit);
 int oTextW(const char *s, int k) { return (int)strlen(s) * 6 * k - k; }
 
+static bool keepCase = false;
+
+int oTextAs(int x, int y, const char *s, int k, bool lit) {   // as written: network names and passwords
+  keepCase = true;
+  x = oText(x, y, s, k, lit);
+  keepCase = false;
+  return x;
+}
+
 int oText(int x, int y, const char *s, int k, bool lit) {
   for (; *s; s++) {
     char c = *s;
-    if (c == '^' || c == '~' || c == '*' || c == '@') oGlyphK(x, y, c, k, lit);
+    if (!keepCase && (c == '^' || c == '~' || c == '*' || c == '@')) oGlyphK(x, y, c, k, lit);
     else {
-      if (c >= 'a' && c <= 'z') c -= 32;          // the font's capitals, as in the mock-ups
+      if (!keepCase && c >= 'a' && c <= 'z') c -= 32;   // the font's capitals, as in the mock-ups
       oled.drawChar(x, y, c, lit, lit, k);         // colour = background: transparent
     }
     x += 6 * k;

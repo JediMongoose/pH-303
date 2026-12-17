@@ -6,11 +6,6 @@ Two 303 voices (A and B) play songs of 8 looping parts. The panel is for
 playing live: picking parts and songs, and turning the sound. Notes and songs
 are written on the built-in web page, over Wi-Fi.
 
-> [!IMPORTANT]
-> **Default Wi-Fi network:** `ph303`  
-> **Password:** `12345678`  
-> **Web page:** http://192.168.4.1/ (or http://ph303.local/ once on your own Wi-Fi)
-
 ![the panel](images/ph303_layout.png)
 
 ## Features
@@ -48,4 +43,6 @@ On a phone:
 
 GPL-3.0 (see `LICENSE`). The synth voice in `firmware/ph303/acid303.h` is a
 port of Robin Schmidt's Open303 (MIT licence, notice kept in the file). The
+OLED's QR code comes from Nayuki's QR Code generator (`firmware/ph303/qrcodegen.c`,
+MIT licence). The
 printed labels use Rajdhani and Orbitron (SIL Open Font Licence).

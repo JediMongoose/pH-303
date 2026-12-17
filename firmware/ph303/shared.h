@@ -202,6 +202,7 @@ void songClear(SongData &s, const char *name);
 uint32_t storageGeneration();            // bumped on every edit
 uint32_t storageListGeneration();        // bumped when the song list changes
 bool storageOk();
+bool storageFsUsage(uint32_t &used, uint32_t &total);
 bool storageExists(int num);
 int  storageBufOf(int num);              // buffer holding song num, -1 = none
 int  storageFreeSlot();                  // first unused song number, -1 = full
@@ -227,3 +228,11 @@ void uiReloadCurrent();                  // (stopped) after a restore: load the 
 void webSetup();
 void webLoop();
 void webPrintStatus();
+struct WebInfo {                         // for the OLED's Wi-Fi screen (FUNC + ENTER)
+  uint8_t mode;                          // 0 Wi-Fi off, 1 own network, 2 joining, 3 on a network
+  char ssid[33];                         // the network (own or joined)
+  char pass[24];                         // own network only
+  char host[24];                         // ph303.local
+  char ip[16];
+};
+void webInfo(WebInfo &w);

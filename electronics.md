@@ -116,8 +116,12 @@ and C10, which clean up its 5 V.
 - **SCK** is tied to GND (the chip makes its own clock). Keep SCK and BCK
   apart: a solder bridge between them shorts the bit clock and there's no
   sound.
-- **Jumpers on the back:** FLT = L, DEMP = L, **XSMT = H** (otherwise the
-  output stays muted), FMT = L.
+- **Jumpers on the back (H1L to H4L):** on the module used here, **only H3L
+  is bridged**, its middle pad to the **L** side; H1L, H2L and H4L have no
+  solder. H3L is XSMT, the mute pin: it needs a steady 3.3 V, or the output
+  stays muted. Modules differ, and many need H3L bridged to H instead, so
+  measure: with the power on, H3L's middle pad should read about 3.3 V.
+  H1L (filter), H2L (de-emphasis) and H4L (format) should read 0 V.
 - **5 V filter (R8 10 Ω + C10 470 µF):** the 24 LEDs share the 5 V and their
   current pulses every update; the filter (corner about 34 Hz) keeps that
   off the DAC. The module's GND wire goes to J10-3, not shared with the LED

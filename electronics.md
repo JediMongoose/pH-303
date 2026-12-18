@@ -69,7 +69,7 @@ headers: each key, encoder pin and MIDI pin has its own marked hole
 |---|---|
 | C0, C1 pads | one wire each to the common of a key group |
 | encoder groups (4) | 5 holes per encoder module: CLK, DT, SW on strip D, with + (3V3, strip B) and GND (strip A = column C2, strip C = column C3) right above SW. The module's GND pin is its matrix column, not ground |
-| J6 MIDI IN pads | DIN pin 4, DIN pin 5 |
+| J6 MIDI IN pads | DIN pin 4, DIN pin 5. Only these two: they drive the opto-isolator (6N138), which keeps the two devices' grounds apart, so pin 2 stays unconnected |
 | MIDI OUT pads (W27, X27, V27) | OUT 5 = DIN pin 5 (R9 10 Ω from GP12), OUT 4 = DIN pin 4 (R10 47 Ω from 3V3), OUT 2 = DIN pin 2 (GND). 3.3 V MIDI as in the MIDI 1.0 spec |
 | J7 POWER IN | 1 +5 V (after the power switch), 2 GND |
 | J8 POTS | 1 3V3 (pots' top ends), 2 unused, 3 ENV MOD, 4 AGND (pots' bottom ends), 5 RESONANCE, 6 CUT OFF |

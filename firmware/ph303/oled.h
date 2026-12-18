@@ -11,7 +11,7 @@ void oledShow();          // the canvas is finished: send it if it differs from 
 bool oledBusy();
 void oledShowNow();       // send the canvas now, waiting for it (start-up animation)
 void oledPower(bool on);  // the glass on / off (off after oledSetup)
-void oledContrast(uint8_t v);
+void oledBright(float b);  // 0 (dimmest) .. 1 (normal)
 
 extern GFXcanvas1 oled;   // draw here (1 = lit)
 

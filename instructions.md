@@ -24,8 +24,7 @@ The panel is for playing. Notes are written on the **web page** (see below).
    one balanced input cancels the sound.
 2. **Power:** plug a USB cable into the USB socket at the back and switch
    POWER on. The OLED's snow tunes in to the pH-303 logo, which then
-   dissolves into the home screen with
-   song 1.
+   fades into the home screen with song 1.
 3. **Press RUN/STOP.** Song 1 plays from its part 1.
 4. **Press the white keys 1–8** to switch parts.
 5. **To write notes:** join the Wi-Fi network **`ph303`**, password
@@ -88,7 +87,8 @@ The OLED shows an arrow (which way to turn) and the value to reach.
 
 Changes to a song (its sounds, tempo and part lengths) are saved to flash
 automatically **while stopped**. VOLUME and the A/B mix aren't part of a
-song: they stay where you set them. Saving pauses the sound for a moment,
+song: they stay where you set them until you switch off (VOLUME starts at
+110 of 127, as full volume is crunchy). Saving pauses the sound for a moment,
 so it never happens while playing: to keep a change, stop.
 
 **Factory songs:** hold **FUNC + ALT** while switching on to write the

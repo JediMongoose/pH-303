@@ -17,6 +17,7 @@
 !/3d prints/
 /3d prints/*
 !/3d prints/pH-303_*.3mf
+/3d prints/pH-303_midi_plate.3mf
 
 # never
 wifi_secrets.h

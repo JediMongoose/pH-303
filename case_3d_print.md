@@ -77,7 +77,8 @@ Printed on a 4-head Snapmaker U1; each 3MF has its colours assigned.
   MOUNT on the board drawings).
 - **Rear, seen from the back:** POWER, USB, AUDIO, MIDI IN, MIDI OUT, with
   white labels. The MIDI sockets bolt to the outside of the rear wall (16 mm
-  hole, two M3 × 8 screws 28 mm apart).
+  hole, two M3 × 8 screws 21.8 mm apart, centre to centre, for a flange of
+  about 30 × 18 mm: check your sockets, some have wider-spaced holes).
 - **Rear USB = power and data:** the micro-USB breakout (screwed to its
   pedestal with 2 × M2.5 self-tapping screws) sends VCC through the rocker
   to J7-1 and GND to J7-2. A short cut-off micro-USB data cable takes D-

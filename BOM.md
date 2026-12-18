@@ -36,7 +36,7 @@
 | PCM5102A I2S DAC module (GY-PCM5102, with 3.5 mm jack) | 1 |
 | Micro-USB breakout (2 mounting holes): power, and data to the Pico | 1 |
 | Short micro-USB data cable, cut: breakout D-/D+/GND to the Pico's USB port | 1 |
-| 5-pin DIN socket, panel mount, two-hole flange (MIDI IN, MIDI OUT) | 2 |
+| 5-pin DIN socket, panel mount, two-hole flange with the holes about 22 mm apart (centre to centre), body up to 16 mm (MIDI IN, MIDI OUT) | 2 |
 | Mini snap-in rocker switch (9 × 15 mm cut-out) | 1 |
 
 ## Other

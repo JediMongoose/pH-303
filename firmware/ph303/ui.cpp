@@ -717,15 +717,10 @@ static void drawScreen() {
 // ---------------------------------------------------------------- start-up
 // The glass stays dark until this runs (its RAM is random at power-up).
 // Snow fades in, the logo (the case's flask and pH-303) tunes in out of it
-// like an old TV, the flask fills up from the bottom, then it all dissolves
-// into the home screen. The LED swoosh runs along with the tuning. ~2.3 s.
+// like an old TV, the flask fills up from the bottom, then the logo fades out
+// and the home screen fades in. The LED swoosh runs along with the tuning. ~2.8 s.
 static uint32_t rngState = 1;
 static inline uint32_t rnd() { rngState ^= rngState << 13; rngState ^= rngState >> 17; rngState ^= rngState << 5; return rngState; }
-static inline uint8_t pixHash(int x, int y) {        // a fixed random order for the dissolve
-  uint32_t h = (uint32_t)x * 374761393u + (uint32_t)y * 668265263u;
-  h = (h ^ (h >> 13)) * 1274126177u;
-  return (h ^ (h >> 16)) & 0xFF;
-}
 static inline bool getPx(const uint8_t *b, int x, int y) {
   return x >= 0 && x < 128 && (b[y * 16 + (x >> 3)] & (0x80 >> (x & 7)));
 }
@@ -746,11 +741,11 @@ static void bootIntro() {
   screenHome();
   memcpy(home, oled.getBuffer(), sizeof home);
 
-  const uint32_t SNOW = 350, TUNE = 1150, HOLD = 1850, END = 2350;
+  const uint32_t SNOW = 350, TUNE = 1150, HOLD = 1950, DARK = 2300, END = 2800;
   rngState = time_us_32() | 1;
   uint8_t *buf = oled.getBuffer();
   uint32_t t0 = millis();
-  bool on = false;
+  bool on = false, swapped = false;
   int ledsShown = -1;
   for (;;) {
     uint32_t t = millis() - t0;
@@ -783,22 +778,16 @@ static void bootIntro() {
       for (int y = top; y < FLASK_H; y++)
         for (int x = 0; x < FLASK_W; x++)
           if (FLASK_LIQUID[y * bw + (x >> 3)] & (0x80 >> (x & 7))) oled.drawPixel(FX + x, FY + y, 1);
-      if (t >= HOLD) {                                // dissolve into the home screen, sparkling at the edge
-        memcpy(logo, buf, 1024);                      // (logo now holds the full flask)
-        int v = (int)((t - HOLD) / (float)(END - HOLD) * 284);
-        for (int y = 0; y < 64; y++)
-          for (int x = 0; x < 128; x++) {
-            int d = v - pixHash(x, y);
-            bool px = d < 0 ? getPx(logo, x, y) : d < 28 ? true : getPx(home, x, y);
-            uint8_t &by = buf[y * 16 + (x >> 3)], m = 0x80 >> (x & 7);
-            by = px ? (by | m) : (by & ~m);
-          }
-      }
+    }
+    if (t >= DARK) {                                  // the home screen, fading in
+      if (!swapped) { oledPower(false); memcpy(buf, home, 1024); oledShowNow(); oledBright(0); oledPower(true); swapped = true; }
+      memcpy(buf, home, 1024);
     }
     oledShowNow();
-    if (!on) { oledContrast(0); oledPower(true); on = true; }
-    if (t < SNOW) oledContrast((uint8_t)(t * 0xCF / SNOW));
-    else oledContrast(0xCF);
+    if (!on) { oledBright(0); oledPower(true); on = true; }
+    float br = t < SNOW ? t / (float)SNOW : t < HOLD ? 1.0f
+             : t < DARK ? 1.0f - (t - HOLD) / (float)(DARK - HOLD) : (t - DARK) / (float)(END - DARK);
+    oledBright(br * br);                              // squared: looks even to the eye
     int led = t < SNOW ? -1 : (int)((t - SNOW) * (16 + NUM_PARTS) / (TUNE - SNOW));   // the LED swoosh
     if (led != ledsShown) {
       ledsShown = led;
@@ -810,6 +799,7 @@ static void bootIntro() {
   }
   memcpy(buf, home, 1024);
   oledShowNow();
+  oledBright(1);
   strip.clear(); strip.show();
 }
 

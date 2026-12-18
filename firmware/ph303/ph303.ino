@@ -26,7 +26,7 @@ void setup() {
   while (!Serial && millis() < 2000) delay(10);   // give USB serial a moment so the start-up messages are seen
   Serial.println("pH-303");
 
-  param(0, P_VOLUME) = 1.0f;
+  param(0, P_VOLUME) = 110 / 127.0f;      // 127 runs into the soft limiter
   param(0, P_MIX)    = 0.0f;          // voice A only: bring B in with MIX A/B
   g.editVoice = 0;
   g.clockMode = CLOCK_AUTO;

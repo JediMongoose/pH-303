@@ -52,7 +52,11 @@ void oledSetup() {
 bool oledPresent() { return present; }
 
 void oledPower(bool on) { uint8_t c = on ? 0xAF : 0xAE; if (present) cmds(&c, 1); }
-void oledContrast(uint8_t v) { uint8_t c[2] = { 0x81, v }; if (present) cmds(c, 2); }
+void oledBright(float b) {            // contrast, and the pre-charge time with it: contrast alone barely dims
+  b = constrain(b, 0.0f, 1.0f);
+  uint8_t c[4] = { 0x81, (uint8_t)(b * 0xCF), 0xD9, (uint8_t)(((1 + (int)(b * 14)) << 4) | 1) };
+  if (present) cmds(c, 4);
+}
 
 void oledShowNow() {                  // send the canvas now (blocking, ~25 ms)
   while (oledBusy()) oledPump();

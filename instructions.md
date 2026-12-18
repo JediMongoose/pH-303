@@ -144,7 +144,7 @@ On a phone:
 1. **The first time:** join the Wi-Fi network **`ph303`** (password
    **`12345678`**). The page opens by itself; if not, go to
    http://192.168.4.1/.
-2. **Your own Wi-Fi (optional):** in the page's Wi-Fi box, join your own
+2. **Your own Wi-Fi (optional):** in the page's Wi-Fi section, join your own
    network. From then on, open **http://ph303.local/** from any device on
    that network (the address also shows on the OLED when it connects). If
    your network can't be found within 20 s, the pH-303 makes its own
@@ -154,7 +154,8 @@ On a phone:
    QR code: point a phone's camera at it to join its own network, or, on
    your Wi-Fi, to open the page.
 
-On the page:
+On the page (click a section's heading to fold or unfold it; Backup and
+Wi-Fi start folded, and the browser remembers how you leave them):
 
 - **Songs:** load (queued while playing, as on the panel), rename, copy,
   delete, and start a new song.
